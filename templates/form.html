@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}{{ meta.title }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('list_rows', table=table) }}">← {{ meta.title }}</a></p>
+<h1>{% if row_id %}Изменение записи № {{ row_id }}{% else %}Новая запись{% endif %} — {{ meta.title }}</h1>
+<form method="post" class="form">
+  {% for c in meta.columns %}
+    {% set v = data.get(c.name) if data else None %}
+    <label>
+      <span>{{ c.label }}{% if c.required %} <b class="req">*</b>{% endif %}</span>
+      {% if c.get('readonly') %}
+        <input type="text" value="{{ (v | show) if v is not none else 'вычисляется базой' }}" disabled>
+      {% elif c.type == 'fk' %}
+        <select name="{{ c.name }}">
+          <option value="">— не выбрано —</option>
+          {% for id, label in options[c.ref] %}
+            <option value="{{ id }}" {% if v is not none and v|string == id|string %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      {% elif c.type == 'select' %}
+        <select name="{{ c.name }}">
+          <option value="">{% if row_id %}— не выбрано —{% else %}— по умолчанию —{% endif %}</option>
+          {% for ch in c.choices %}
+            <option value="{{ ch }}" {% if v == ch %}selected{% endif %}>{{ ch }}</option>
+          {% endfor %}
+        </select>
+      {% elif c.type == 'bool' %}
+        <input type="checkbox" name="{{ c.name }}" {% if v %}checked{% endif %}>
+      {% elif c.type == 'date' %}
+        <input type="date" name="{{ c.name }}" value="{{ fmt(v, 'date') }}">
+      {% elif c.type == 'datetime' %}
+        <input type="datetime-local" name="{{ c.name }}" value="{{ fmt(v, 'datetime') }}">
+      {% elif c.type == 'int' %}
+        <input type="text" inputmode="numeric" name="{{ c.name }}" value="{{ v if v is not none else '' }}">
+      {% elif c.type == 'num' %}
+        <input type="text" inputmode="decimal" name="{{ c.name }}" value="{{ v if v is not none else '' }}">
+      {% else %}
+        <input type="text" name="{{ c.name }}" value="{{ v if v is not none else '' }}">
+      {% endif %}
+      {% if c.hint %}<small>{{ c.hint }}</small>{% endif %}
+    </label>
+  {% endfor %}
+  <div class="bar">
+    <button class="btn">Сохранить</button>
+    <a class="btn secondary" href="{{ url_for('list_rows', table=table) }}">Отмена</a>
+  </div>
+</form>
+{% endblock %}

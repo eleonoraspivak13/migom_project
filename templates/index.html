@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Главная</h1>
+<p class="muted">Выберите таблицу базы данных для работы.</p>
+<div class="cards">
+  {% for c in cards %}
+    <a class="card" href="{{ url_for('list_rows', table=c.name) }}">
+      <div class="card-title">{{ c.title }}</div>
+      <div class="card-count">{{ c.count }}</div>
+      <div class="muted small">{{ c.name }}</div>
+    </a>
+  {% endfor %}
+</div>
+{% endblock %}
